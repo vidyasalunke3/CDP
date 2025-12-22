@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User History</title>
+    <link rel="stylesheet" href="history.css">
+</head>
+<body>
+    <h1>My Activity History</h1>
+    <button onclick="clearHistory(); loadHistory();">Clear History</button>
+    <div id="historyContainer"></div>
+
+    <script src="history.js"></script>
+    <script>
+        function loadHistory() {
+            let history = getHistory();
+            let container = document.getElementById("historyContainer");
+            container.innerHTML = '';
+
+            if(history.length === 0) {
+                container.innerHTML = "<p>No history found.</p>";
+                return;
+            }
+
+            history.forEach(entry => {
+                let card = document.createElement("div");
+                card.style.border = "1px solid #ccc";
+                card.style.padding = "10px";
+                card.style.margin = "10px";
+                card.style.borderRadius = "8px";
+                card.style.backgroundColor = "#f9f9f9";
+
+                if(entry.type === "Crop Prediction") {
+                    card.innerHTML = `<strong>Type:</strong> ${entry.type} <br>
+                                      <strong>Crop:</strong> ${entry.crop} <br>
+                                      <strong>Symptoms:</strong> ${entry.symptoms.join(', ')} <br>
+                                      <strong>Result:</strong> ${entry.result} <br>
+                                      <strong>Date:</strong> ${entry.date}`;
+                } else {
+                    card.innerHTML = `<strong>Type:</strong> ${entry.type} <br>
+                                      <strong>Soil Data:</strong> pH-${entry.soil.pH}, Moisture-${entry.soil.moisture}, N-${entry.soil.nitrogen}, P-${entry.soil.phosphorus}, K-${entry.soil.potassium} <br>
+                                      <strong>Result:</strong> ${entry.result} <br>
+                                      <strong>Date:</strong> ${entry.date}`;
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>

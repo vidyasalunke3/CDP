@@ -7,192 +7,120 @@ document.addEventListener('DOMContentLoaded', function() {
     const predictBtn = document.getElementById('predict-btn');
     const predictionResults = document.getElementById('prediction-results');
 
-    // All unique symptoms, environmental conditions, and history factors across all crops
-    let allSymptoms = [];
-    let allEnvironmentalConditions = [];
-    let allHistoryFactors = [];
-
-    // Extract all unique symptoms, environmental conditions, and history factors
-    diseaseDatabase.forEach(disease => {
-        disease.symptoms.forEach(symptom => {
-            if (!allSymptoms.includes(symptom)) {
-                allSymptoms.push(symptom);
-            }
-        });
-
-        disease.environmentalConditions.forEach(condition => {
-            if (!allEnvironmentalConditions.includes(condition)) {
-                allEnvironmentalConditions.push(condition);
-            }
-        });
-
-        disease.history.forEach(factor => {
-            if (!allHistoryFactors.includes(factor)) {
-                allHistoryFactors.push(factor);
-            }
-        });
-    });
-
-    // Populate checklists based on selected crop
+    // Populate checklists when crop is selected
     cropSelect.addEventListener('change', function() {
         const selectedCrop = this.value;
-        
-        if (selectedCrop) {
-            // Filter diseases for the selected crop
-            const cropDiseases = diseaseDatabase.filter(disease => disease.crop === selectedCrop);
-            
-            // Get all symptoms, environmental conditions, and history factors for this crop
-            let cropSymptoms = [];
-            let cropEnvironmentalConditions = [];
-            let cropHistoryFactors = [];
-            
-            cropDiseases.forEach(disease => {
-                disease.symptoms.forEach(symptom => {
-                    if (!cropSymptoms.includes(symptom)) {
-                        cropSymptoms.push(symptom);
-                    }
-                });
-                
-                disease.environmentalConditions.forEach(condition => {
-                    if (!cropEnvironmentalConditions.includes(condition)) {
-                        cropEnvironmentalConditions.push(condition);
-                    }
-                });
-                
-                disease.history.forEach(factor => {
-                    if (!cropHistoryFactors.includes(factor)) {
-                        cropHistoryFactors.push(factor);
-                    }
-                });
-            });
-            
-            // Populate checklists
-            populateChecklist(symptomsChecklist, cropSymptoms, 'symptom');
-            populateChecklist(envConditionsChecklist, cropEnvironmentalConditions, 'env-condition');
-            populateChecklist(historyChecklist, cropHistoryFactors, 'history-factor');
-        } else {
-            // If no crop is selected, clear all checklists
+        if (!selectedCrop) {
             symptomsChecklist.innerHTML = '';
             envConditionsChecklist.innerHTML = '';
             historyChecklist.innerHTML = '';
+            return;
         }
+
+        const cropDiseases = diseaseDatabase.filter(d => d.crop === selectedCrop);
+
+        const cropSymptoms = [...new Set(cropDiseases.flatMap(d => d.symptoms))];
+        const cropEnv = [...new Set(cropDiseases.flatMap(d => d.environmentalConditions))];
+        const cropHistory = [...new Set(cropDiseases.flatMap(d => d.history))];
+
+        populateChecklist(symptomsChecklist, cropSymptoms, 'symptom');
+        populateChecklist(envConditionsChecklist, cropEnv, 'env-condition');
+        populateChecklist(historyChecklist, cropHistory, 'history-factor');
     });
 
     // Function to populate checklists
     function populateChecklist(container, items, prefix) {
         container.innerHTML = '';
-        
         items.forEach((item, index) => {
             const id = `${prefix}-${index}`;
-            const checkboxItem = document.createElement('div');
-            checkboxItem.className = 'checkbox-item';
-            
-            checkboxItem.innerHTML = `
-                <input type="checkbox" id="${id}" value="${item}">
-                <label for="${id}">${item}</label>
-            `;
-            
-            container.appendChild(checkboxItem);
+            const div = document.createElement('div');
+            div.className = 'checkbox-item';
+            div.innerHTML = `<input type="checkbox" id="${id}" value="${item}"><label for="${id}">${item}</label>`;
+            container.appendChild(div);
         });
     }
 
-    // Predict disease when the button is clicked
+    // Predict button click
     predictBtn.addEventListener('click', function() {
         const selectedCrop = cropSelect.value;
-        
         if (!selectedCrop) {
             predictionResults.innerHTML = '<p class="placeholder-text">Please select a crop first</p>';
             return;
         }
-        
-        // Get selected symptoms
+
         const selectedSymptoms = Array.from(document.querySelectorAll('#symptoms-checklist input:checked')).map(cb => cb.value);
-        
-        // Get selected environmental conditions
-        const selectedConditions = Array.from(document.querySelectorAll('#env-conditions-checklist input:checked')).map(cb => cb.value);
-        
-        // Get selected history factors
+        const selectedEnv = Array.from(document.querySelectorAll('#env-conditions-checklist input:checked')).map(cb => cb.value);
         const selectedHistory = Array.from(document.querySelectorAll('#history-checklist input:checked')).map(cb => cb.value);
-        
-        if (selectedSymptoms.length === 0 && selectedConditions.length === 0 && selectedHistory.length === 0) {
+
+        if (selectedSymptoms.length === 0 && selectedEnv.length === 0 && selectedHistory.length === 0) {
             predictionResults.innerHTML = '<p class="placeholder-text">Please select at least one factor to make a prediction</p>';
             return;
         }
-        
-        // Filter diseases for the selected crop
-        const cropDiseases = diseaseDatabase.filter(disease => disease.crop === selectedCrop);
-        
-        // Calculate match scores for each disease
-        const matchScores = cropDiseases.map(disease => {
-            const symptomMatches = selectedSymptoms.filter(symptom => disease.symptoms.includes(symptom)).length;
-            const conditionMatches = selectedConditions.filter(condition => disease.environmentalConditions.includes(condition)).length;
-            const historyMatches = selectedHistory.filter(factor => disease.history.includes(factor)).length;
-            
-            const totalMatches = symptomMatches + conditionMatches + historyMatches;
-            const possibleMatches = selectedSymptoms.length + selectedConditions.length + selectedHistory.length;
-            
-            const matchScore = possibleMatches > 0 ? (totalMatches / possibleMatches) * 100 : 0;
-            
-            return {
-                disease: disease,
-                score: matchScore.toFixed(2),
-                symptomMatches: symptomMatches,
-                conditionMatches: conditionMatches,
-                historyMatches: historyMatches
-            };
+
+        const cropDiseases = diseaseDatabase.filter(d => d.crop === selectedCrop);
+
+        const matches = cropDiseases.map(d => {
+            const symptomMatches = selectedSymptoms.filter(s => d.symptoms.includes(s)).length;
+            const envMatches = selectedEnv.filter(e => d.environmentalConditions.includes(e)).length;
+            const historyMatches = selectedHistory.filter(h => d.history.includes(h)).length;
+
+            const totalMatches = symptomMatches + envMatches + historyMatches;
+            const possibleMatches = selectedSymptoms.length + selectedEnv.length + selectedHistory.length;
+            const score = possibleMatches > 0 ? (totalMatches / possibleMatches) * 100 : 0;
+
+            return { disease: d, score: score.toFixed(2), symptomMatches, envMatches, historyMatches };
         });
-        
-        // Sort by match score (highest first)
-        matchScores.sort((a, b) => b.score - a.score);
-        
-        // Display results
-        displayResults(matchScores, selectedSymptoms.length, selectedConditions.length, selectedHistory.length);
+
+        matches.sort((a, b) => b.score - a.score);
+
+        // --- Save history of top match ---
+        if (matches.length > 0) {
+            let topResult = matches[0];
+            saveCropPrediction(
+                selectedCrop,
+                selectedSymptoms,
+                topResult.disease.disease
+            );
+        }
+
+        displayResults(matches, selectedSymptoms.length, selectedEnv.length, selectedHistory.length);
     });
 
-    // Function to display prediction results
-    function displayResults(matchScores, totalSymptoms, totalConditions, totalHistory) {
+    // Display prediction results
+    function displayResults(matches, totalSymptoms, totalEnv, totalHistory) {
         predictionResults.innerHTML = '';
-        
-        if (matchScores.length === 0) {
+        if (matches.length === 0) {
             predictionResults.innerHTML = '<p class="placeholder-text">No diseases found for the selected crop</p>';
             return;
         }
-        
-        // Display top 3 matches or all if less than 3
-        const topMatches = matchScores.slice(0, Math.min(3, matchScores.length));
-        
-        topMatches.forEach(match => {
-            const predictionCard = document.createElement('div');
-            predictionCard.className = 'prediction-card';
-            
-            const symptomMatchText = totalSymptoms > 0 ? 
-                `Matching symptoms: ${match.symptomMatches}/${totalSymptoms}` : '';
-                
-            const conditionMatchText = totalConditions > 0 ? 
-                `Matching environmental conditions: ${match.conditionMatches}/${totalConditions}` : '';
-                
-            const historyMatchText = totalHistory > 0 ? 
-                `Matching history factors: ${match.historyMatches}/${totalHistory}` : '';
-            
-            predictionCard.innerHTML = `
-                <h3>${match.disease.disease}</h3>
-                <p class="confidence">Confidence: ${match.score}%</p>
-                ${symptomMatchText ? `<p>${symptomMatchText}</p>` : ''}
-                ${conditionMatchText ? `<p>${conditionMatchText}</p>` : ''}
-                ${historyMatchText ? `<p>${historyMatchText}</p>` : ''}
-                
-                <div class="treatment-section">
-                    <h4>Treatment:</h4>
-                    <p>${match.disease.treatment}</p>
-                </div>
-                
-                <div class="prevention-section">
-                    <h4>Prevention:</h4>
-                    <p>${match.disease.prevention}</p>
-                </div>
+
+        matches.slice(0, 3).forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'prediction-card';
+            div.innerHTML = `
+                <h3>${m.disease.disease}</h3>
+                <p class="confidence">Confidence: ${m.score}%</p>
+                ${totalSymptoms>0? `<p>Matching symptoms: ${m.symptomMatches}/${totalSymptoms}</p>`: ''}
+                ${totalEnv>0? `<p>Matching environmental conditions: ${m.envMatches}/${totalEnv}</p>`: ''}
+                ${totalHistory>0? `<p>Matching history factors: ${m.historyMatches}/${totalHistory}</p>`: ''}
+                <div class="treatment-section"><h4>Treatment:</h4><p>${m.disease.treatment}</p></div>
+                <div class="prevention-section"><h4>Prevention:</h4><p>${m.disease.prevention}</p></div>
             `;
-            
-            predictionResults.appendChild(predictionCard);
+            predictionResults.appendChild(div);
         });
+    }
+
+    // --- History saving function ---
+    function saveCropPrediction(cropName, symptoms, result) {
+        let history = JSON.parse(localStorage.getItem("userHistory")) || [];
+        let newEntry = {
+            type: "Crop Prediction",
+            crop: cropName,
+            symptoms: symptoms,
+            result: result,
+            date: new Date().toLocaleString()
+        };
+        history.push(newEntry);
+        localStorage.setItem("userHistory", JSON.stringify(history));
     }
 });

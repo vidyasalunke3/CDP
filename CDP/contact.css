@@ -1,0 +1,60 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff;
+}
+
+.contact-header {
+    height: 250px;
+    background: url("https://images.unsplash.com/photo-1525182008055-f88b95ff7980") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contact-header h1 {
+    color: white;
+    font-size: 40px;
+}
+
+.contact-container {
+    max-width: 900px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.subtitle {
+    color: #555;
+}
+
+h2 {
+    margin-bottom: 40px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+input, textarea {
+    padding: 15px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    width: 100%;
+}
+
+textarea {
+    grid-row: span 2;
+    resize: none;
+}
+
+.send-btn {
+    margin-top: 30px;
+    padding: 15px 30px;
+    background: orange;
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}

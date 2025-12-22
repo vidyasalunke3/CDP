@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us</title>
+    <link rel="stylesheet" href="contact.css">
+</head>
+<body>
+
+    <!-- Header Section -->
+    <div class="contact-header">
+        <h1>CONTACT US</h1>
+    </div>
+
+    <!-- Contact Form Section -->
+    <div class="contact-container">
+        <p class="subtitle">Fill out the form and we'll be in touch soon!</p>
+        <h2>HOW WE CAN HELP YOU?</h2>
+
+        <!-- 🔴 CHANGE FORM ACTION URL HERE -->
+        <form 
+          action="https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
+          method="POST"
+          target="_blank"
+        >
+
+            <div class="form-grid">
+
+                <!-- 🔴 CHANGE entry IDs -->
+                <input type="text" name="entry.1111111111" placeholder="Your name" required>
+
+                <textarea name="entry.4444444444" placeholder="Your message" required></textarea>
+
+                <input type="email" name="entry.2222222222" placeholder="Your email address" required>
+
+                <input type="text" name="entry.3333333333" placeholder="Your mobile" required>
+
+            </div>
+
+            <button type="submit" class="send-btn">SEND MESSAGE</button>
+        </form>
+    </div>
+
+</body>
+</html>
