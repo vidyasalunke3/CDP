@@ -2,44 +2,104 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Contact Us</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact — Crop Disease Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="contact.css">
 </head>
 <body>
 
-    <!-- Header Section -->
-    <div class="contact-header">
-        <h1>CONTACT US</h1>
-    </div>
+    <div class="container">
+        <header>
+            <h1>Contact</h1>
+            <p>Have questions about crop disease predictions or need help using the dashboard? Send us a message — we're here to help.</p>
+        </header>
 
-    <!-- Contact Form Section -->
-    <div class="contact-container">
-        <p class="subtitle">Fill out the form and we'll be in touch soon!</p>
-        <h2>HOW WE CAN HELP YOU?</h2>
+        <main class="contact-main">
+            <div class="contact-container">
+            <div class="contact-wrapper">
+                <section class="contact-form-section" aria-label="contact form">
+                    <h2>Send Us a Message</h2>
+                    <form id="contactForm" class="contact-form" action="PASTE_FORM_RESPONSE_URL_HERE" method="POST" novalidate>
+                        <div class="form-group">
+                            <label for="name">Full name<span aria-hidden="true"> *</span></label>
+                            <input id="name" name="name" type="text" placeholder="Your full name" required maxlength="100">
+                        </div>
 
-        <!-- 🔴 CHANGE FORM ACTION URL HERE -->
-        <form 
-          action="https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
-          method="POST"
-          target="_blank"
-        >
+                        <div class="form-group">
+                            <label for="email">Email address<span aria-hidden="true"> *</span></label>
+                            <input id="email" name="email" type="email" placeholder="you@example.com" required maxlength="100">
+                        </div>
 
-            <div class="form-grid">
+                        <div class="form-group">
+                            <label for="phone">Phone number</label>
+                            <input id="phone" name="phone" type="tel" placeholder="Optional">
+                        </div>
 
-                <!-- 🔴 CHANGE entry IDs -->
-                <input type="text" name="entry.1111111111" placeholder="Your name" required>
+                        <div class="form-group">
+                            <label for="subject">Subject<span aria-hidden="true"> *</span></label>
+                            <input id="subject" name="subject" type="text" placeholder="Short subject" required maxlength="120">
+                        </div>
 
-                <textarea name="entry.4444444444" placeholder="Your message" required></textarea>
+                        <div class="form-group full-width">
+                            <label for="message">Message<span aria-hidden="true"> *</span></label>
+                            <textarea id="message" name="message" rows="6" placeholder="Please describe your question or issue" required maxlength="2000"></textarea>
+                        </div>
 
-                <input type="email" name="entry.2222222222" placeholder="Your email address" required>
+                        <div class="form-group full-width">
+                            <button type="submit" class="btn-submit">Send Message</button>
+                        </div>
 
-                <input type="text" name="entry.3333333333" placeholder="Your mobile" required>
-
+                        <p class="form-note">* Required fields</p>
+                    </form>
+                </section>
             </div>
+        </div>
+    </main>
 
-            <button type="submit" class="send-btn">SEND MESSAGE</button>
-        </form>
+        </main>
+        <footer class="footer-plant" role="contentinfo">
+            <div class="footer-green-band">
+                <svg viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="waveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="var(--primary-color)" />
+                            <stop offset="100%" stop-color="var(--accent-color)" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M0 40 C150 10 350 80 600 40 C850 0 1050 70 1200 40 L1200 120 L0 120 Z" fill="url(#waveGrad)" />
+                </svg>
+            </div>
+            <div class="footer-content">
+                <div class="footer-bottom">
+                    <p>&copy; 2025 Crop Disease Prediction System. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
     </div>
 
+    <script>
+        // Basic client-side validation + UX
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const subject = document.getElementById('subject').value.trim();
+                const message = document.getElementById('message').value.trim();
+
+                if (!name || !email || !subject || !message) {
+                    alert('Please fill in all required fields.');
+                    return;
+                }
+
+                // Replace this with real integration: fetch()/EmailJS/Formspree, etc.
+                console.log('Contact form submitted', { name, email, subject, message });
+                alert('Thanks! Your message has been sent.');
+                contactForm.reset();
+            });
+        }
+    </script>
 </body>
 </html>
